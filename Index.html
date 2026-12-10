@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CS Education Research Design Planner</title>
+<meta name="claude:search" content="A free browser tool that helps computer science education researchers plan a study. It has a sample-size and power calculator with a power curve, a research-question-to-method matcher, and an ethics and equity checklist. It contains no data; every figure is computed from the inputs. Resembles G*Power plus an IRB planning checklist.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--tx:#1f2430;--mut:#5d6575;--ac:#1f5fbf;--bd:#d9d6cc;--ok:#1b7a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181f;--card:#1e222c;--tx:#e8eaf0;--mut:#9aa3b5;--ac:#6ea3ff;--bd:#343a48;--ok:#5fd09a}}
+:root[data-theme="dark"]{--bg:#15181f;--card:#1e222c;--tx:#e8eaf0;--mut:#9aa3b5;--ac:#6ea3ff;--bd:#343a48;--ok:#5fd09a}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,'Times New Roman',serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.2em 0 .4em}
+p.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav button{font:inherit;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:.9rem;color:var(--mut);margin:10px 0 3px}
+select,input[type=number]{font:inherit;width:100%;max-width:320px;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+.big{font-size:2.2rem;font-weight:bold;color:var(--ac);line-height:1.1}
+.note{font-size:.85rem;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd)}
+.chk input{margin-top:6px}.chk:last-child{border:0}
+textarea{width:100%;min-height:150px;font:13px/1.4 monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px}
+.wide{overflow-x:auto}ul{padding-left:20px;margin:.3em 0}
+.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+svg text{fill:var(--mut);font:11px sans-serif}
+</style></head><body><main>
+<h1>CS Education Research Design Planner</h1>
+<p class="sub">Plan a study before collecting data: size it, match the method to the question, and check ethics and equity. Everything is computed in your browser from your inputs; the tool contains no data.</p>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="t1">1. Sample size &amp; power</button><button role="tab" aria-selected="false" data-t="t2">2. Method matcher</button><button role="tab" aria-selected="false" data-t="t3">3. Ethics &amp; equity</button></nav>
+
+<section id="t1"><div class="card">
+<div class="row"><div>
+<label for="test">Planned analysis</label>
+<select id="test"><option value="ind">Two independent groups (t-test)</option><option value="pair">Paired / pre-post (t-test)</option><option value="cor">Correlation (Pearson r)</option></select>
+<label for="es" id="esl">Expected effect size (Cohen's d)</label><input type="number" id="es" value="0.5" step="0.05" min="0.05" max="3">
+<label for="al">Significance level (alpha)</label><input type="number" id="al" value="0.05" step="0.01" min="0.001" max="0.2">
+<label for="pw">Desired power</label><input type="number" id="pw" value="0.8" step="0.05" min="0.5" max="0.99">
+<label for="sd">Sides</label><select id="sd"><option value="2">Two-sided</option><option value="1">One-sided</option></select>
+<label for="at">Expected attrition (%)</label><input type="number" id="at" value="15" min="0" max="80">
+</div><div>
+<p class="note">Required sample size</p><div class="big" id="n">–</div><p id="nd" class="note"></p>
+<p id="na" style="font-weight:bold"></p>
+<p class="note">Rule of thumb for d: 0.2 small, 0.5 medium, 0.8 large (Cohen). For r: 0.1, 0.3, 0.5. Prefer an effect size from prior literature or a pilot study over these defaults.</p>
+</div></div></div>
+<div class="card wide"><h2 style="margin-top:0">Power curve</h2><svg id="pc" viewBox="0 0 600 260" width="100%" role="img" aria-label="Power versus sample size"></svg>
+<p class="note">Method: normal approximation with small-sample correction (n = 2((zα+zβ)/d)² + zα²/4 for independent groups; ((zα+zβ)/d)² + zα²/2 for paired; ((zα+zβ)/atanh r)² + 3 for correlation). Results may differ from exact t-based software such as G*Power by a participant or two; verify before preregistering.</p></div></section>
+
+<section id="t2" hidden><div class="card"><label for="q">What is your research question about?</label>
+<select id="q" style="max-width:100%"></select><div id="qo"></div></div></section>
+
+<section id="t3" hidden><div class="card"><div class="bar"><i id="pb"></i></div><p id="ps" class="note"></p><div id="cl"></div></div>
+<div class="card"><h2 style="margin-top:0">Summary for your IRB / methods section</h2><textarea id="sm" readonly aria-label="Checklist summary"></textarea></div></section>
+
+<p class="note">Built as a portfolio project for the Judson University EdD in Computer Science. Estimates support planning; they do not replace consultation with a statistician or IRB.</p>
+<script>
+const $=id=>document.getElementById(id);
+// ---- tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['t1','t2','t3'].forEach(t=>$(t).hidden=t!==b.dataset.t)});
+// ---- stats
+function zq(p){ // upper-tail quantile, Abramowitz & Stegun 26.2.23
+ const t=Math.sqrt(-2*Math.log(p));return t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t**3)}
+function Phi(x){const s=x<0?-1:1,a=Math.abs(x)/Math.SQRT2,t=1/(1+.3275911*a);
+ const e=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-a*a);return .5*(1+s*e)}
+function inputs(){const k=$('test').value,es=+$('es').value,al=+$('al').value,pw=+$('pw').value,sd=+$('sd').value,at=+$('at').value;
+ return {k,es,al,pw,sd,at,za:zq(al/sd),zb:zq(1-pw)}}
+function nFor(o){const s=o.za+o.zb;
+ if(o.k==='ind')return 2*(s/o.es)**2+o.za**2/4; if(o.k==='pair')return (s/o.es)**2+o.za**2/2;
+ return (s/Math.atanh(o.es))**2+3}
+function powFor(o,n){let ncp;
+ if(o.k==='ind')ncp=o.es*Math.sqrt(n/2);else if(o.k==='pair')ncp=o.es*Math.sqrt(n);else ncp=Math.atanh(o.es)*Math.sqrt(n-3);
+ return Phi(ncp-o.za)}
+function calc(){const o=inputs();
+ $('esl').textContent=o.k==='cor'?"Expected correlation (r)":"Expected effect size (Cohen's d)";
+ if(o.k==='cor'&&o.es>=1){return}
+ const n=Math.ceil(nFor(o)),tot=o.k==='ind'?2*n:n,adj=Math.ceil(tot/(1-o.at/100));
+ $('n').textContent=tot;$('nd').textContent=o.k==='ind'?n+' per group ('+tot+' total) before attrition':'participants (complete data) before attrition';
+ $('na').textContent='Recruit about '+adj+' to allow for '+o.at+'% attrition.';
+ const W=600,H=260,L=44,B=28,mx=Math.max(tot,10)*(o.k==='ind'?1.6:1.8)/(o.k==='ind'?2:1);let s='';
+ for(let p=0;p<=1;p+=.2)s+=`<line x1="${L}" x2="${W-10}" y1="${H-B-p*(H-B-10)}" y2="${H-B-p*(H-B-10)}" stroke="var(--bd)"/><text x="4" y="${H-B-p*(H-B-10)+4}">${Math.round(p*100)}%</text>`;
+ let d='';for(let i=0;i<=100;i++){const x=Math.max(4,mx*i/100),n_=o.k==='ind'?x:x,pw=powFor(o,n_);
+  d+=(i?'L':'M')+(L+(W-L-10)*i/100).toFixed(1)+' '+(H-B-pw*(H-B-10)).toFixed(1)}
+ const xt=L+(W-L-10)*(o.k==='ind'?n:tot)/mx,yt=H-B-o.pw*(H-B-10);
+ s+=`<path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.5"/><circle cx="${xt}" cy="${yt}" r="5" fill="var(--ok)"/>`;
+ for(let i=0;i<=4;i++)s+=`<text x="${L+(W-L-10)*i/4-8}" y="${H-10}">${Math.round(mx*i/4)}</text>`;
+ s+=`<text x="${L+150}" y="${H-0}">${o.k==='ind'?'participants per group':'participants'}</text>`;
+ $('pc').innerHTML=s}
+['test','es','al','pw','sd','at'].forEach(i=>$(i).oninput=calc);
+$('test').addEventListener('change',()=>{$('es').value=$('test').value==='cor'?0.3:0.5;calc()});calc();
+// ---- method matcher
+const M=[
+["Does an intervention (curriculum, tool, pedagogy) improve learning outcomes?","Quasi-experimental pre/post with comparison group, or randomized controlled trial where feasible (cluster randomization by class or section).","ANCOVA on post-test controlling for pre-test; mixed-effects models when students are nested in classes; report effect sizes and confidence intervals.","Selection bias, non-equivalent groups, contamination between sections, instructor effects. Preregister hypotheses."],
+["How do students or teachers experience or make sense of something?","Qualitative: semi-structured interviews, focus groups, or think-aloud protocols. Phenomenological or case-study approach.","Thematic analysis or grounded theory with a codebook; two coders and inter-rater agreement (Cohen's kappa); member checking.","Researcher bias, small purposive samples, transferability. Document positionality and an audit trail."],
+["Why did an intervention work (or not) for different students?","Explanatory sequential mixed methods: quantitative phase first, then interviews to explain patterns.","Statistical analysis first; select interview participants from quantitative results; integrate through joint displays.","Integration is often weak. Plan explicitly where the strands meet."],
+["What is the relationship between two or more variables (e.g., self-efficacy and persistence)?","Correlational or cross-sectional survey design using validated instruments.","Pearson/Spearman correlation, multiple regression, structural equation modeling for latent constructs; check reliability (Cronbach's alpha) and assumptions.","Correlation is not causation; common-method bias; low response rates. Use validated scales."],
+["Do outcomes differ across demographic groups (gender, race, first-generation status, access)?","Secondary analysis of institutional or public data, or disaggregated analysis in your own study.","Group comparisons with effect sizes, interaction terms in regression, multilevel models. Report intersectional groups carefully.","Small subgroup sizes risk re-identification and unstable estimates. Avoid deficit framing; examine systems, not students."],
+["How does behavior change over time (e.g., programming persistence across a semester)?","Longitudinal design or learning-analytics study using log data.","Growth curve or multilevel modeling, survival analysis for dropout/persistence, sequence analysis.","Attrition, missing data (use multiple imputation, not deletion), privacy of log data."],
+["Is a program, platform or curriculum working well enough to continue?","Program evaluation (e.g., CIPP or logic-model based), utilization-focused evaluation.","Triangulate outcome data, usage data, stakeholder interviews; compare to pre-stated criteria.","Stakeholder conflicts of interest; define success criteria before looking at results."]];
+$('q').innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+function qm(){const m=M[$('q').value],L=['Suggested design','Typical analysis','Threats to watch'];
+ $('qo').innerHTML=m.slice(1).map((t,i)=>`<h2>${L[i]}</h2><p style="margin:.2em 0">${t}</p>`).join('')}
+$('q').onchange=qm;qm();
+// ---- checklist
+const C=[["Consent","Participants give informed, voluntary consent (parental consent and student assent for minors); declining carries no grade penalty."],
+["Power relations","If I am the instructor, data collection is handled so that students cannot be identified or pressured (e.g., third party collects consent; grades are released first)."],
+["Data minimization","I collect only data needed to answer the research questions."],
+["Privacy and storage","Data are de-identified, stored securely and access-limited, with a retention and deletion plan. Small-cell reporting is suppressed."],
+["Learning analytics transparency","If using logs or AI tools, participants know what is collected and how it is used; third-party tool terms have been reviewed."],
+["Instrument validity across groups","Instruments have evidence of validity and reliability for my population, and items were checked for cultural and language bias."],
+["Access and accommodations","Participation does not require a personal device, fast internet, or abilities beyond what the study needs; accommodations are offered."],
+["Inclusive sampling","Recruitment reaches underrepresented groups and I avoid describing differences as deficits of the students."],
+["Benefit and risk","Risks are minimal and justified; control groups are offered the intervention afterward where possible."],
+["Preregistration and honest reporting","Hypotheses and analysis plan are registered, and I will report null and unexpected findings and limitations."],
+["Community return","Findings will be shared back with participants, teachers and schools in accessible language."],
+["IRB review","Approval is obtained before any recruitment or data collection."]];
+$('cl').innerHTML=C.map((c,i)=>`<div class="chk"><input type="checkbox" id="c${i}"><label for="c${i}" style="margin:0;color:var(--tx)"><b>${c[0]}.</b> ${c[1]}</label></div>`).join('');
+function sc(){const d=C.filter((c,i)=>$('c'+i).checked);$('pb').style.width=100*d.length/C.length+'%';
+ $('ps').textContent=d.length+' of '+C.length+' items addressed';
+ $('sm').value='Ethics and equity plan status ('+d.length+'/'+C.length+')\n\nAddressed:\n'+(d.map(c=>'- '+c[0]).join('\n')||'- none yet')+'\n\nStill to address:\n'+(C.filter((c,i)=>!$('c'+i).checked).map(c=>'- '+c[0]).join('\n')||'- none')}
+C.forEach((c,i)=>$('c'+i).onchange=sc);sc();
+</script></main></body></html>
